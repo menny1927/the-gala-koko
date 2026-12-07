@@ -1,21 +1,29 @@
 ---
 interface Props {
 	label?: string;
+	href?: string;
 }
 
-const { label = "Back home" } = Astro.props;
+const { label = "Back home", href = "/" } = Astro.props;
 ---
 
 <nav class="pageNav" aria-label="Page navigation">
-  <a href="/">{label}</a>
+  <a href={href}>{label}</a>
 </nav>
 
 <style>
   .pageNav {
     position: fixed;
-    top: 18px;
+    top: 86px;
     left: 18px;
     z-index: 9000;
+  }
+
+  @media (max-width: 767px) {
+    .pageNav {
+      top: 76px;
+      left: 12px;
+    }
   }
 
   .pageNav a {

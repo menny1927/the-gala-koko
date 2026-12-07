@@ -5,8 +5,8 @@ import "../styles/global.css";
 import "../components/sections/koko.css";
 import "maplibre-gl/dist/maplibre-gl.css";
 
-// With a key we render a live TomTom vector map (real zoom, geo-anchored pins).
-// Without one we fall back to the exported still, so the page never breaks.
+// With a key we render a live TomTom map (real zoom, geo-anchored pins).
+// Without one the information remains available on a clean black background.
 const tomtomKey = import.meta.env.PUBLIC_TOMTOM_KEY ?? "";
 const useLiveMap = Boolean(tomtomKey);
 ---
@@ -15,27 +15,25 @@ const useLiveMap = Boolean(tomtomKey);
   title="Location"
   description="Find KOKO Theatre in Camden and plan your arrival for The Gala."
 >
-  <PageNav />
+  <PageNav href="/#experience-cards" />
   <main id="main-content">
     <section class="koko">
       <div class="koko-img" data-koko-live={useLiveMap ? "true" : null}>
         {useLiveMap ? (
-          <div class="koko-map" data-koko-map data-tomtom-key={tomtomKey}></div>
-        ) : (
-          <>
-            <img class="koko-img-el" src="/images/london-map.webp" alt="Map of central London" />
-
-            <div class="koko-marker koko-marker-1">
-              <span class="koko-marker-icon"></span>
-              <p class="koko-marker-label">KOKO Theatre</p>
+          <div class="koko-map-shell">
+            <div
+              class="koko-map"
+              data-koko-map
+              data-tomtom-key={tomtomKey}
+              role="img"
+              aria-label="Interactive map showing KOKO Theatre in Camden, London"
+            ></div>
+            <div class="koko-map-status" data-koko-map-status role="status" aria-live="polite">
+              <span aria-hidden="true"></span>
+              <p>Drawing London</p>
             </div>
-
-            <div class="koko-marker koko-marker-2">
-              <span class="koko-marker-icon"></span>
-              <p class="koko-marker-label">Royal Albert Hall</p>
-            </div>
-          </>
-        )}
+          </div>
+        ) : null}
       </div>
 
       <div class="koko-mask"></div>
@@ -75,11 +73,6 @@ const useLiveMap = Boolean(tomtomKey);
 
       <div class="koko-scroll-progress-bar"></div>
 
-      <p class="koko-attribution">
-        <a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap</a>
-        <span aria-hidden="true">·</span>
-        <a href="https://www.tomtom.com/legal/en_gb/product-attributions/" rel="noopener">© TomTom</a>
-      </p>
     </section>
   </main>
 

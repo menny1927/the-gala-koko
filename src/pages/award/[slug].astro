@@ -1,0 +1,118 @@
+---
+import AwardLayout from "../../layouts/AwardLayout.astro";
+import AwardHero from "../../components/award/AwardHero.astro";
+import AwardPhotos from "../../components/award/AwardPhotos.astro";
+import AwardVideo from "../../components/award/AwardVideo.astro";
+import AwardLightbox from "../../components/award/AwardLightbox.astro";
+import { awards, awardConfig } from "../../data/awards.js";
+import {
+  readAwardPhotos,
+  readAwardHeroImage,
+  readAwardHeroLoop,
+  readAwardOriginals,
+} from "../../lib/awardPhotos.js";
+import { parseVideoUrl } from "../../lib/video.js";
+import { dropboxDirect, dropboxLink } from "../../lib/dropbox.js";
+
+export function getStaticPaths() {
+  return awards.map((award) => ({
+    params: { slug: award.slug },
+    props: { award },
+  }));
+}
+
+const { award } = Astro.props;
+
+const photos = award.photos?.length
+  ? award.photos
+  : readAwardPhotos(award.slug);
+
+const heroImage =
+  award.heroImage ||
+  readAwardHeroImage(award.slug) ||
+  photos[0] ||
+  awardConfig.fallbackHeroImage;
+
+const subtitle = award.subtitle || awardConfig.fallbackSubtitle;
+const video = parseVideoUrl(award.videoUrl);
+const heroLoop = readAwardHeroLoop(award.slug);
+
+// Straight to the ZIP — the guest never lands on Dropbox's preview page.
+const originalsDownload = award.originalsUrl
+  ? dropboxLink(award.originalsUrl, "dl")
+  : "";
+
+// Selected photos download as the camera originals, matched by position:
+// gallery photo N is original N. Only trust a manifest that lines up exactly,
+// otherwise a guest could tick one photo and receive another.
+const manifest = readAwardOriginals(award.slug);
+const originals =
+  manifest.length && manifest.length === photos.length
+    ? manifest.map((file) => ({ name: file.name, bytes: file.bytes, url: dropboxDirect(file.url) }))
+    : [];
+
+if (manifest.length && !originals.length && photos.length) {
+  console.warn(
+    `[award] ${award.slug}: ${manifest.length} originals but ${photos.length} gallery photos — full-res selection disabled`,
+  );
+}
+---
+
+<AwardLayout title={award.title} description={subtitle} image={heroImage}>
+  <main class="award" data-award-page>
+    <AwardHero
+      title={award.title}
+      subtitle={subtitle}
+      heroImage={heroImage}
+      video={video}
+      heroLoop={heroLoop}
+    />
+
+    <div class="award__content">
+      <section class="award__section" aria-labelledby="award-photos-title">
+        <div class="award__sectionHead">
+          <div>
+            <p class="award__eyebrow">The gallery</p>
+            <h2 id="award-photos-title">Photos</h2>
+          </div>
+        </div>
+
+        <AwardPhotos
+          photos={photos}
+          title={award.title}
+          slug={award.slug}
+          originalsUrl={originalsDownload}
+          originalsSizeMB={award.originalsSizeMB}
+          originals={originals}
+        />
+      </section>
+
+      <section
+        class="award__section award__reveal"
+        aria-labelledby="award-film-title"
+      >
+        <div class="award__sectionHead">
+          <div>
+            <p class="award__eyebrow">Film moments</p>
+            <h2 id="award-film-title">The film</h2>
+          </div>
+        </div>
+
+        <AwardVideo title={award.title} video={video} poster={heroImage} />
+      </section>
+    </div>
+
+    <footer class="award__footer">
+      <img
+        src="/brand/the-gala-logo-gold.png"
+        alt=""
+        width="900"
+        height="575"
+        decoding="async"
+      />
+      <p>The Gala &middot; London</p>
+    </footer>
+
+    <AwardLightbox />
+  </main>
+</AwardLayout>

@@ -9,7 +9,9 @@ export function initRadialGallery() {
   const gallery = document.querySelector(".rg__gallery");
   if (!cursor || !gallery) return;
 
-  const items = interiors.map((interior, index) => {
+  let previewVersion = 0;
+
+  const items = interiors.map((interior) => {
     const item = document.createElement("button");
     item.className = "rg__item";
     item.type = "button";
@@ -17,7 +19,7 @@ export function initRadialGallery() {
 
     const thumb = document.createElement("img");
     thumb.className = "rg__thumb";
-    thumb.src = `/assets/img${index + 1}.webp`;
+    thumb.src = interior.image;
     thumb.alt = "";
     thumb.loading = "lazy";
     thumb.decoding = "async";
@@ -26,19 +28,17 @@ export function initRadialGallery() {
     label.className = "rg__label";
     label.textContent = interior.name;
 
-    const count = document.createElement("span");
-    count.className = "rg__count";
-    count.textContent = `(${String(index + 1).padStart(2, "0")})`;
-
-    item.append(thumb, label, count);
+    item.append(thumb, label);
     gallery.appendChild(item);
 
     const showPreview = () => {
       if (isStaticMode()) return;
+      previewVersion += 1;
       cursor.replaceChildren();
+      cursor.classList.add("is-visible");
 
       const image = document.createElement("img");
-      image.src = `/assets/img${index + 1}.webp`;
+      image.src = interior.image;
       image.alt = "";
       cursor.appendChild(image);
       gsap.fromTo(
@@ -51,11 +51,16 @@ export function initRadialGallery() {
     const hidePreview = () => {
       const image = cursor.querySelector("img");
       if (!image) return;
+      const versionAtExit = previewVersion;
       gsap.to(image, {
         clipPath: "inset(0 0 100% 0)",
         duration: 0.3,
         ease: "power2.in",
-        onComplete: () => image.remove(),
+        onComplete: () => {
+          if (versionAtExit !== previewVersion || !cursor.contains(image)) return;
+          image.remove();
+          cursor.classList.remove("is-visible");
+        },
       });
     };
 
@@ -87,9 +92,11 @@ export function initRadialGallery() {
       return;
     }
 
-    const centerX = window.innerWidth / 2;
+    // The circle's centre sits just beyond the left edge, leaving a clean,
+    // centred half-wheel visible in the viewport.
+    const centerX = window.innerWidth * 0.02;
     const centerY = window.innerHeight / 2;
-    const radius = Math.min(window.innerWidth, window.innerHeight) * 0.78;
+    const radius = Math.min(window.innerWidth * 0.62, window.innerHeight * 0.88);
     const increment = (Math.PI * 2) / items.length;
 
     items.forEach((item, index) => {
@@ -99,7 +106,7 @@ export function initRadialGallery() {
         yPercent: -50,
         x: centerX + radius * Math.cos(angle),
         y: centerY + radius * Math.sin(angle),
-        rotation: (angle * 180) / Math.PI + 90,
+        rotation: 0,
       });
     });
   }
@@ -108,23 +115,33 @@ export function initRadialGallery() {
     if (frame) return;
     frame = requestAnimationFrame(() => {
       frame = 0;
-      scrollRotation = window.scrollY * 0.00016;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      scrollRotation = (window.scrollY / maxScroll) * Math.PI * 2;
       layoutItems();
     });
   }
 
   function moveCursor(event) {
     if (isStaticMode()) return;
+    const gap = 22;
+    const edge = 16;
+    const width = cursor.offsetWidth;
+    const height = cursor.offsetHeight;
+    let x = event.clientX + gap;
+    if (x + width > window.innerWidth - edge) x = event.clientX - width - gap;
+    x = Math.max(edge, Math.min(window.innerWidth - width - edge, x));
+    const y = Math.max(edge, Math.min(window.innerHeight - height - edge, event.clientY - height / 2));
+
     gsap.to(cursor, {
-      x: event.clientX - 150,
-      y: event.clientY - 200,
+      x,
+      y,
       duration: 0.5,
       ease: "power3.out",
       overwrite: "auto",
     });
   }
 
-  layoutItems();
+  requestLayout();
   window.addEventListener("scroll", requestLayout, { passive: true });
   window.addEventListener("resize", requestLayout, { passive: true });
   window.addEventListener("pointermove", moveCursor, { passive: true });

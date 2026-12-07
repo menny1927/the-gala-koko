@@ -1,0 +1,76 @@
+---
+interface Props {
+  title: string;
+  subtitle: string;
+  heroImage: string;
+  video: { kind: string; autoplayUrl?: string } | null;
+  heroLoop?: string;
+}
+
+const { title, subtitle, heroImage, video, heroLoop } = Astro.props;
+
+/*
+ * What plays behind the curtains, in order of preference:
+ *  - a short loop cut from the film and hosted with the site (cheap to stream)
+ *  - the Drive preview, when the film is on Drive
+ *  - nothing — a raw file link is never autoplayed here, because streaming a
+ *    500 MB film to every visitor would exhaust a Dropbox share link's quota
+ */
+const stage = heroLoop
+  ? { type: "loop", src: heroLoop }
+  : video?.kind === "drive" && video.autoplayUrl
+    ? { type: "drive", src: video.autoplayUrl }
+    : null;
+const heroStyle = heroImage ? `--award-hero-image: url("${heroImage}");` : undefined;
+---
+
+<div class="award__hero" style={heroStyle} data-award-hero>
+  <div class="award__heroBg" aria-hidden="true" data-award-hero-bg></div>
+  <div class="award__glow" aria-hidden="true"></div>
+
+  <div class="award__stage" aria-hidden="true" data-award-stage>
+    {
+      stage?.type === "loop" && (
+        <video
+          class="award__stageMedia"
+          muted
+          loop
+          playsinline
+          preload="none"
+          disablepictureinpicture
+          data-award-stage-src={stage.src}
+        />
+      )
+    }
+    {
+      stage?.type === "drive" && (
+        <iframe
+          class="award__stageMedia"
+          title={`${title} film preview`}
+          src="about:blank"
+          data-award-stage-src={stage.src}
+          allow="autoplay; fullscreen"
+          allowfullscreen
+        />
+      )
+    }
+  </div>
+
+  <div class="award__curtains" aria-hidden="true">
+    <div class="award__curtain award__curtain--left" data-award-curtain="left"></div>
+    <div class="award__curtain award__curtain--right" data-award-curtain="right"></div>
+  </div>
+
+  <div class="award__heroInner" data-award-hero-inner>
+    <img
+      class="award__heroLogo"
+      src="/brand/the-gala-logo-gold.png"
+      alt=""
+      width="900"
+      height="575"
+      decoding="async"
+    />
+    <h1 class="award__title">{title}</h1>
+    <p class="award__subtitle">{subtitle}</p>
+  </div>
+</div>

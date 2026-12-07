@@ -1,0 +1,349 @@
+---
+const pages = [
+  {
+    href: "/location",
+    title: "Location",
+    description: "Arrival details and the KOKO map.",
+  },
+  {
+    href: "/venue",
+    title: "Venue",
+    description: "Explore the theatre and its spaces.",
+  },
+  {
+    href: "/past-events",
+    title: "Past Events Wheel",
+    description: "The rotating archive gallery.",
+  },
+  {
+    href: "/stars-previous-events",
+    title: "Stars of Previous Events",
+    description: "The animated star gallery from past editions.",
+  },
+  {
+    href: "/organizers",
+    title: "Organizers",
+    description: "Meet the team shaping the evening.",
+  },
+];
+---
+
+<header class="siteHeader" aria-label="Primary navigation">
+  <a class="siteHeader__brand" href="/" aria-label="The Gala home">
+    <img src="/brand/the-gala-logo-gold.png" alt="" width="900" height="575" decoding="async" />
+    <span>The Gala</span>
+  </a>
+
+  <nav class="siteHeader__desktop" aria-label="Main navigation">
+    <a href="/#experience-cards">Experience</a>
+
+    <details class="siteHeader__mega">
+      <summary>Explore</summary>
+      <div class="siteHeader__megaPanel">
+        <div class="siteHeader__megaIntro">
+          <span>Event pages</span>
+          <p>Everything guests need after the invitation moment.</p>
+        </div>
+
+        <div class="siteHeader__megaGrid">
+          {pages.map((page) => (
+            <a href={page.href}>
+              <strong>{page.title}</strong>
+              <span>{page.description}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </details>
+
+    <a class="siteHeader__request" href="/request">Request invitation</a>
+  </nav>
+
+  <details class="siteHeader__mobile">
+    <summary aria-label="Open menu">
+      <span>Menu</span>
+      <span aria-hidden="true"></span>
+    </summary>
+
+    <div class="siteHeader__mobilePanel">
+      <a href="/#experience-cards">Experience</a>
+      {pages.map((page) => <a href={page.href}>{page.title}</a>)}
+      <a class="siteHeader__mobileRequest" href="/request">Request invitation</a>
+    </div>
+  </details>
+</header>
+
+<style>
+  .siteHeader,
+  .siteHeader * {
+    box-sizing: border-box;
+  }
+
+  .siteHeader {
+    position: fixed;
+    top: 14px;
+    right: var(--gutter);
+    left: var(--gutter);
+    z-index: 8500;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    min-height: 58px;
+    border: 1px solid rgba(255, 188, 84, 0.22);
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(8, 8, 8, 0.74), rgba(8, 8, 8, 0.42));
+    box-shadow:
+      0 18px 48px rgba(0, 0, 0, 0.3),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    color: #f5f1ea;
+    -webkit-backdrop-filter: blur(16px) saturate(120%);
+    backdrop-filter: blur(16px) saturate(120%);
+  }
+
+  .siteHeader__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 56px;
+    padding: 0 18px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .siteHeader__brand img {
+    width: 34px;
+    height: auto;
+  }
+
+  .siteHeader__desktop {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-right: 6px;
+  }
+
+  .siteHeader__desktop > a,
+  .siteHeader__desktop > .siteHeader__request,
+  .siteHeader__mega > summary {
+    display: inline-flex;
+    min-height: 46px;
+    align-items: center;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    padding: 0 16px;
+    color: rgba(245, 241, 234, 0.82);
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 650;
+  }
+
+  .siteHeader__desktop > .siteHeader__request {
+    background: #ffbc54;
+    color: #070706;
+  }
+
+  .siteHeader__desktop > a:hover,
+  .siteHeader__mega:hover > summary,
+  .siteHeader__mega[open] > summary {
+    color: #ffbc54;
+  }
+
+  .siteHeader__desktop > .siteHeader__request:hover {
+    color: #070706;
+  }
+
+  .siteHeader__mega {
+    position: relative;
+  }
+
+  .siteHeader__mega > summary {
+    list-style: none;
+  }
+
+  .siteHeader__mega > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .siteHeader__megaPanel {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: -94px;
+    width: min(780px, calc(100vw - (var(--gutter) * 2)));
+    display: grid;
+    grid-template-columns: minmax(190px, 0.55fr) 1fr;
+    gap: 20px;
+    border: 1px solid rgba(255, 188, 84, 0.24);
+    border-radius: 18px;
+    background: rgba(7, 7, 6, 0.9);
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.44);
+    padding: 20px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition: opacity 180ms ease, transform 180ms ease, visibility 180ms ease;
+    -webkit-backdrop-filter: blur(18px) saturate(120%);
+    backdrop-filter: blur(18px) saturate(120%);
+  }
+
+  .siteHeader__mega:hover .siteHeader__megaPanel,
+  .siteHeader__mega[open] .siteHeader__megaPanel,
+  .siteHeader__megaPanel:focus-within {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .siteHeader__megaIntro span {
+    color: #ffbc54;
+    font-size: 12px;
+    font-weight: 750;
+  }
+
+  .siteHeader__megaIntro p {
+    margin: 10px 0 0;
+    color: rgba(245, 241, 234, 0.68);
+    font-size: 15px;
+    line-height: 1.35;
+  }
+
+  .siteHeader__megaGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .siteHeader__megaGrid a {
+    display: grid;
+    gap: 6px;
+    min-height: 94px;
+    align-content: start;
+    border: 1px solid rgba(255, 188, 84, 0.16);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.035);
+    padding: 14px;
+    transition: border-color 180ms ease, background 180ms ease, transform 180ms ease;
+  }
+
+  .siteHeader__megaGrid a:hover {
+    border-color: rgba(255, 188, 84, 0.52);
+    background: rgba(255, 188, 84, 0.08);
+    transform: translateY(-1px);
+  }
+
+  .siteHeader__megaGrid strong {
+    color: #fff6e8;
+    font-size: 14px;
+  }
+
+  .siteHeader__megaGrid span {
+    color: rgba(245, 241, 234, 0.62);
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  .siteHeader__mobile {
+    display: none;
+  }
+
+  @media (max-width: 767px) {
+    .siteHeader {
+      top: 10px;
+      right: 12px;
+      left: 12px;
+      min-height: 54px;
+      border-radius: 18px;
+    }
+
+    .siteHeader__brand {
+      min-height: 52px;
+      padding: 0 14px;
+    }
+
+    .siteHeader__brand img {
+      width: 29px;
+    }
+
+    .siteHeader__brand span {
+      font-size: 13px;
+    }
+
+    .siteHeader__desktop {
+      display: none;
+    }
+
+    .siteHeader__mobile {
+      display: block;
+      padding-right: 6px;
+    }
+
+    .siteHeader__mobile > summary {
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      gap: 10px;
+      border-radius: 999px;
+      background: #ffbc54;
+      padding: 0 14px;
+      color: #070706;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 750;
+      list-style: none;
+    }
+
+    .siteHeader__mobile > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .siteHeader__mobile > summary span:last-child {
+      width: 6px;
+      height: 6px;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      transform: rotate(45deg) translateY(-2px);
+    }
+
+    .siteHeader__mobilePanel {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      left: 0;
+      display: grid;
+      gap: 7px;
+      border: 1px solid rgba(255, 188, 84, 0.24);
+      border-radius: 18px;
+      background: rgba(7, 7, 6, 0.94);
+      box-shadow: 0 26px 80px rgba(0, 0, 0, 0.44);
+      padding: 10px;
+      -webkit-backdrop-filter: blur(18px) saturate(120%);
+      backdrop-filter: blur(18px) saturate(120%);
+    }
+
+    .siteHeader__mobile:not([open]) .siteHeader__mobilePanel {
+      display: none;
+    }
+
+    .siteHeader__mobilePanel a {
+      display: flex;
+      min-height: 44px;
+      align-items: center;
+      border: 1px solid rgba(255, 188, 84, 0.14);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.035);
+      padding: 0 13px;
+      color: #f5f1ea;
+      font: inherit;
+      font-size: 14px;
+      text-align: left;
+    }
+
+    .siteHeader__mobilePanel .siteHeader__mobileRequest {
+      background: rgba(255, 188, 84, 0.9);
+      color: #070706;
+      font-weight: 750;
+    }
+  }
+</style>

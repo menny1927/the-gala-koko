@@ -38,3 +38,10 @@ tmp/
 
 # temporary local map export tool (not for production)
 public/_map-export.html
+.vercel
+
+# Hostinger upload package for the award pages (rebuilt on demand)
+gala-awards-hostinger.zip
+
+# award media (couple photos + hero clips, ~70 MB) — live on Hostinger, originals on Dropbox
+public/awards/

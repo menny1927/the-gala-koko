@@ -1220,3 +1220,32 @@ html[data-animations-ready="true"] .heroConcept__topline::after {
   .heroHorizontal .heroConcept { width: 100%; height: auto; min-height: 100svh; }
   .heroProgress { display: none; }
 }
+
+/* Owner update: concepts 01-04 now scroll vertically like normal sections. */
+.heroHorizontal {
+  height: auto;
+  overflow: visible;
+}
+
+.heroHorizontal__track {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform: none !important;
+  will-change: auto;
+}
+
+.heroHorizontal .heroConcept {
+  width: 100%;
+  height: auto;
+  min-height: 100svh;
+}
+
+.heroProgress {
+  display: none;
+}
+
+.heroHorizontal .heroCinematic__chapters,
+.heroHorizontal .heroClash__facts {
+  bottom: 30px;
+}

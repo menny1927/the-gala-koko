@@ -1,0 +1,159 @@
+---
+interface Props {
+  photos: string[];
+  title: string;
+  slug: string;
+  originalsUrl?: string;
+  originalsSizeMB?: number;
+  originals?: { name: string; url: string; bytes: number }[];
+}
+
+const { photos, title, slug, originalsUrl, originalsSizeMB, originals = [] } = Astro.props;
+
+const originalsSize = originalsSizeMB
+  ? originalsSizeMB >= 1000
+    ? `${(originalsSizeMB / 1024).toFixed(1)} GB`
+    : `${originalsSizeMB} MB`
+  : "";
+const total = photos.length;
+
+// Every download is the camera original when we have one per gallery photo.
+const fullRes = total > 0 && originals.length === total;
+const pad = Math.max(2, String(total).length);
+---
+
+{
+  total === 0 ? (
+    <div class="award__empty">
+      <p>Photos will be available soon.</p>
+    </div>
+  ) : (
+    <div
+      class="award__gallery"
+      data-award-gallery
+      data-award-slug={slug}
+      data-award-title={title}
+      data-award-pad={pad}
+      data-award-all-url={fullRes && originalsUrl ? originalsUrl : undefined}
+      data-award-all-bytes={fullRes ? originals.reduce((sum, file) => sum + file.bytes, 0) : undefined}
+    >
+      <div class="award__downloadBar">
+        <div class="award__downloadCopy">
+          <strong>Download your photos</strong>
+          <span data-award-count>{`0 of ${total} selected`}</span>
+        </div>
+
+        <div class="award__downloadActions">
+          <label class="award__selectAll">
+            <input type="checkbox" data-award-select-all />
+            <span>Select all</span>
+          </label>
+
+          <button
+            type="button"
+            class="award__btn"
+            data-award-download="selected"
+            disabled
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
+            </svg>
+            <span data-award-selected-label>Download selected</span>
+          </button>
+
+          <button
+            type="button"
+            class="award__btn award__btn--gold"
+            data-award-download="all"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
+            </svg>
+            <span>
+              {fullRes && originalsSize
+                ? `Download all (${total} · ${originalsSize})`
+                : `Download all (${total})`}
+            </span>
+          </button>
+        </div>
+      </div>
+
+      {
+        fullRes ? (
+          <p class="award__downloadNote">
+            Every download is the full-resolution camera file, straight from the
+            photographer. They are large — best on Wi-Fi.
+          </p>
+        ) : (
+          originalsUrl && (
+            <p class="award__originals">
+              <a href={originalsUrl} rel="noopener">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
+                </svg>
+                <span>
+                  Download full-resolution originals
+                  {originalsSize && ` (${originalsSize} ZIP)`}
+                </span>
+              </a>
+              <small>The untouched camera files, for printing. Large — best on Wi-Fi.</small>
+            </p>
+          )
+        )
+      }
+
+      <p class="award__downloadStatus" data-award-status aria-live="polite" />
+
+      <div class="award__grid" data-award-grid>
+        {photos.map((src, index) => {
+          const number = index + 1;
+          const caption = `${title} ${number}`;
+          const checkboxId = `award-photo-${slug}-${number}`;
+
+          return (
+            <article class="award__photo">
+              <label class="award__photoSelect" for={checkboxId}>
+                <input
+                  id={checkboxId}
+                  type="checkbox"
+                  value={src}
+                  data-award-photo-select
+                  data-original-url={fullRes ? originals[index].url : undefined}
+                  data-original-name={fullRes ? originals[index].name : undefined}
+                  data-original-bytes={fullRes ? originals[index].bytes : undefined}
+                />
+                <span aria-hidden="true">
+                  <svg viewBox="0 0 24 24" focusable="false">
+                    <path d="M5 12.5l4.2 4.2L19 7" />
+                  </svg>
+                </span>
+                <span class="sr-only">{`Select ${caption} for download`}</span>
+              </label>
+
+              <button
+                type="button"
+                class="award__photoCard"
+                data-award-lightbox-trigger
+                data-award-full={src}
+                data-award-caption={caption}
+                aria-label={`Open ${title}, photo ${number} of ${total}`}
+              >
+                <img src={src} alt={caption} loading="lazy" decoding="async" />
+                <span class="award__sheen" aria-hidden="true" />
+              </button>
+            </article>
+          );
+        })}
+      </div>
+
+      <div class="award__showMoreWrap" data-award-show-more-wrap>
+        <button type="button" class="award__showMore" data-award-show-more>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+          <span />
+        </button>
+      </div>
+    </div>
+  )
+}

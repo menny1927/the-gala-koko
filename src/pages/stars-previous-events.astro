@@ -1,0 +1,17 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PageNav from "../components/PageNav.astro";
+import PastEventsScatter from "../components/sections/PastEventsScatter.astro";
+import "../styles/global.css";
+import "../components/sections/past-events-scatter.css";
+---
+
+<Layout
+  title="Stars of Previous Events"
+  description="Explore the animated gallery of stars and moments from previous Gala editions."
+>
+  <PageNav href="/#experience-cards" />
+  <main id="main-content">
+    <PastEventsScatter />
+  </main>
+</Layout>

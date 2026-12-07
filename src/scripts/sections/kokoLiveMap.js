@@ -4,6 +4,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 gsap.registerPlugin(ScrollTrigger);
 
 const STYLE_URL = "/map/tomtom-mono-dark.json";
+const RASTER_TILE_URL =
+  "https://api.tomtom.com/maps/orbis/display/raster/tile/{z}/{x}/{y}?apiVersion=2&style=street-dark&tileSize=512&geopoliticalView=Unified";
 
 const KOKO = { lng: -0.1417, lat: 51.5344 };
 const ROYAL_ALBERT_HALL = { lng: -0.1774, lat: 51.501 };
@@ -18,6 +20,50 @@ const CAMERA = [
 ];
 
 const smooth = (x) => x * x * (3 - 2 * x);
+
+const authenticateUrl = (url, key) =>
+  `${url}${url.includes("?") ? "&" : "?"}key=${encodeURIComponent(key)}`;
+
+const baseMapStyle = (style, key) => {
+  const { sprite: _sprite, glyphs: _glyphs, ...base } = style;
+  const vectorTiles = style.sources.vectorTiles;
+
+  return {
+    ...base,
+    // Map Maker exports may include empty navigation/search data and optional
+    // traffic, satellite and terrain sources. The location scene only needs the
+    // authored basemap; removing the rest keeps its first paint fast and avoids
+    // an optional source holding the style in a perpetual loading state.
+    sources: {
+      vectorTiles: {
+        ...vectorTiles,
+        tiles: vectorTiles.tiles.map((url) => authenticateUrl(url, key)),
+      },
+    },
+    // Labels in the export depend on a very large combined TomTom sprite. The
+    // page supplies its own venue labels, so retaining the authored fills and
+    // linework gives us the intended look with a much faster first render.
+    layers: style.layers.filter(
+      (layer) =>
+        layer.type !== "symbol" &&
+        (layer.type === "background" || !layer.source || layer.source === "vectorTiles")
+    ),
+  };
+};
+
+const rasterFallbackStyle = (key) => ({
+  version: 8,
+  sources: {
+    tomtomRaster: {
+      type: "raster",
+      tiles: [authenticateUrl(RASTER_TILE_URL, key)],
+      tileSize: 512,
+      minzoom: 0,
+      maxzoom: 22,
+    },
+  },
+  layers: [{ id: "tomtom-raster", type: "raster", source: "tomtomRaster" }],
+});
 
 const cameraAt = (progress) => {
   let a = CAMERA[0];
@@ -60,34 +106,53 @@ export async function initKokoLiveMap(koko, mapEl) {
   const key = mapEl.dataset.tomtomKey;
   if (!key) return;
 
+  const status = koko.querySelector("[data-koko-map-status]");
+  const setStatus = (message) => {
+    const text = status?.querySelector("p");
+    if (text) text.textContent = message;
+  };
+
   // maplibre-gl v6 ships named exports only — there is no default export.
   const [maplibregl, style] = await Promise.all([
     import("maplibre-gl"),
-    fetch(STYLE_URL).then((response) => response.json()),
+    fetch(STYLE_URL).then((response) => {
+      if (!response.ok) throw new Error(`TomTom style could not be loaded (${response.status})`);
+      return response.json();
+    }),
   ]);
 
   const map = new maplibregl.Map({
     container: mapEl,
-    style,
+    style: baseMapStyle(style, key),
     center: [CAMERA[0].lng, CAMERA[0].lat],
     zoom: CAMERA[0].zoom,
     interactive: false, // never swallow page scroll
-    attributionControl: false, // we render our own
+    attributionControl: false,
     fadeDuration: 0,
-    transformRequest: (url) => ({
-      url: url + (url.includes("?") ? "&" : "?") + `key=${key}`,
-    }),
+    // TomTom recommends header authentication. Worker-fetched tile templates
+    // also carry the same public browser key for renderer compatibility.
+    transformRequest: (url) =>
+      url.startsWith("https://api.tomtom.com/")
+        ? { url, headers: { "TomTom-Api-Key": key } }
+        : { url },
   });
+
+  let mapErrorCount = 0;
+  const onMapError = ({ error }) => {
+    mapErrorCount += 1;
+    koko.dataset.mapErrors = String(mapErrorCount);
+    if (mapErrorCount <= 3) {
+      const message = (error?.message ?? "TomTom resource failed to load").replace(
+        /([?&]key=)[^&\s]+/gi,
+        "$1[redacted]"
+      );
+      console.warn(`[koko-map] ${message}`);
+    }
+  };
+  map.on("error", onMapError);
 
   const kokoMarkerEl = buildMarker(1, "KOKO Theatre");
   const rahMarkerEl = buildMarker(2, "Royal Albert Hall");
-
-  await new Promise((resolve) => map.on("load", resolve));
-
-  // Drop TomTom's own POI pins so they don't sit under ours.
-  map.getStyle().layers.forEach(({ id }) => {
-    if (/poi/i.test(id) && map.getLayer(id)) map.setLayoutProperty(id, "visibility", "none");
-  });
 
   new maplibregl.Marker({ element: kokoMarkerEl, anchor: "left" })
     .setLngLat([KOKO.lng, KOKO.lat])
@@ -96,7 +161,49 @@ export async function initKokoLiveMap(koko, mapEl) {
     .setLngLat([ROYAL_ALBERT_HALL.lng, ROYAL_ALBERT_HALL.lat])
     .addTo(map);
 
-  koko.classList.add("is-map-ready");
+  let isReady = false;
+  let vectorTimer;
+  let fallbackTimer;
+
+  const markReady = () => {
+    if (isReady) return;
+    isReady = true;
+    window.clearTimeout(vectorTimer);
+    window.clearTimeout(fallbackTimer);
+
+    // Drop TomTom's own POI pins so they don't sit under ours. Some exported
+    // styles include optional visualization layers, hence the defensive checks.
+    map.getStyle().layers?.forEach(({ id }) => {
+      if (/poi/i.test(id) && map.getLayer(id)) map.setLayoutProperty(id, "visibility", "none");
+    });
+
+    koko.classList.remove("is-map-fallback");
+    koko.classList.add("is-map-ready");
+    setStatus("London map ready");
+  };
+
+  const onSourceData = ({ sourceId, sourceDataType, isSourceLoaded }) => {
+    if (sourceId === "tomtomRaster" && sourceDataType === "content") markReady();
+    if (
+      sourceId === "vectorTiles" &&
+      sourceDataType === "content" &&
+      isSourceLoaded &&
+      map.areTilesLoaded()
+    ) markReady();
+  };
+  map.on("sourcedata", onSourceData);
+
+  vectorTimer = window.setTimeout(() => {
+    if (isReady) return;
+    setStatus("Loading London overview");
+    map.setStyle(rasterFallbackStyle(key));
+
+    fallbackTimer = window.setTimeout(() => {
+      if (isReady) return;
+      koko.classList.add("is-map-fallback");
+      setStatus("Live map unavailable — showing the location overview");
+    }, 7000);
+  }, 2800);
 
   const kokoMask = koko.querySelector(".koko-mask");
   const kokoGrid = koko.querySelector(".koko-grid-overlay");
@@ -150,8 +257,12 @@ export async function initKokoLiveMap(koko, mapEl) {
   window.addEventListener("resize", onResize);
 
   return () => {
+    window.clearTimeout(vectorTimer);
+    window.clearTimeout(fallbackTimer);
     trigger.kill();
     window.removeEventListener("resize", onResize);
+    map.off("error", onMapError);
+    map.off("sourcedata", onSourceData);
     map.remove();
   };
 }

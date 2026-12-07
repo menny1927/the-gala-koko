@@ -3,6 +3,8 @@ import ScrollTrigger from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
+const CARDS_HASH = "#experience-cards";
+
 export function initExperience() {
   const section = document.querySelector("#experience");
   if (!section) return;
@@ -13,8 +15,30 @@ export function initExperience() {
   const cards = gsap.utils.toArray("[data-experience-card]", section);
 
   if (!stage || cards.length < 2) return;
+
+  let pinnedTrigger = null;
+
+  const scrollToCardsHash = () => {
+    if (window.location.hash !== CARDS_HASH) return;
+
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        ScrollTrigger.refresh();
+
+        const extraOffset = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? 0
+          : gsap.utils.clamp(160, 320, window.innerHeight * 0.32);
+        const sectionStart = typeof pinnedTrigger?.start === "number" ? pinnedTrigger.start : section.offsetTop;
+        const top = sectionStart + extraOffset;
+
+        window.scrollTo({ top, left: 0, behavior: "auto" });
+      });
+    });
+  };
+
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     section.classList.add("is-static");
+    scrollToCardsHash();
     return;
   }
 
@@ -61,6 +85,7 @@ export function initExperience() {
       invalidateOnRefresh: true
     }
   });
+  pinnedTrigger = timeline.scrollTrigger;
 
   if (intro) timeline.to(intro, { autoAlpha: 0, duration: 0.08 }, 0);
   timeline.to(cards, { autoAlpha: 1, duration: 0.05 }, 0.04);
@@ -102,12 +127,19 @@ export function initExperience() {
   // Pad the timeline so its duration is exactly 1 and matches scroll progress.
   timeline.to({}, { duration: 0 }, 1);
 
-  const onAnimationsReady = () => ScrollTrigger.refresh();
+  const onAnimationsReady = () => {
+    ScrollTrigger.refresh();
+    scrollToCardsHash();
+  };
+  const onGateUnlocked = () => scrollToCardsHash();
   window.addEventListener("site:animations-ready", onAnimationsReady, { once: true });
+  window.addEventListener("site:gate-unlocked", onGateUnlocked);
+  scrollToCardsHash();
 
   return () => {
     timeline.scrollTrigger?.kill();
     timeline.kill();
     window.removeEventListener("site:animations-ready", onAnimationsReady);
+    window.removeEventListener("site:gate-unlocked", onGateUnlocked);
   };
 }

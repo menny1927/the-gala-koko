@@ -17,7 +17,7 @@
   position: relative;
   width: 100%;
   height: 100svh;
-  background-color: var(--dark);
+  background-color: #000;
   overflow: hidden;
 
   /* NEW: force default text color in this section */
@@ -44,19 +44,19 @@
 .koko .koko-content-copy h1 {
   font-weight: 400;
   line-height: 1.1;
-  font-size: clamp(3.3rem, 4.4vw, 5.4rem);
+  font-size: clamp(2.5rem, 3.4vw, 4rem);
 }
 
 .koko h2,
 .koko .koko-content-copy h2 {
   font-weight: 400;
   line-height: 1.1;
-  font-size: clamp(1.7rem, 2.5vw, 3.3rem);
+  font-size: clamp(1.45rem, 2vw, 2.4rem);
 }
 
 .koko p,
 .koko .koko-content-copy p {
-  font-size: 1.25rem;
+  font-size: 1.05rem;
   font-weight: 400;
   line-height: 1.45;
 }
@@ -67,6 +67,7 @@
   bottom: 0;
   width: 100%;
   height: 200svh;
+  background: #000;
   --overlay-opacity: 0.35;
   will-change: transform;
 }
@@ -78,13 +79,11 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: var(--dark);
+  z-index: 2;
+  background-color: #000;
   opacity: var(--overlay-opacity);
   will-change: opacity;
-}
-
-.koko-img-el {
-  will-change: filter;
+  pointer-events: none;
 }
 
 .koko-mask {
@@ -93,7 +92,7 @@
   left: 0;
   width: 100%;
   height: 100svh;
-  background-color: var(--dark);
+  background-color: #000;
   mask: linear-gradient(var(--light), var(--light)),
     url("/mask.svg") center/50% no-repeat;
   -webkit-mask: linear-gradient(var(--light), var(--light)),
@@ -213,10 +212,19 @@
 }
 
 .koko-content .koko-content-copy {
-  width: 35%;
+  width: min(26rem, 32vw);
   display: flex;
   flex-direction: column;
-  gap: 0.35rem; /* was 0.25rem */
+  gap: 0.35rem;
+  padding: clamp(0.9rem, 1.4vw, 1.2rem);
+  border: 1px solid rgba(255, 188, 84, 0.24);
+  border-radius: 0.9rem;
+  background: linear-gradient(135deg, rgba(8, 8, 8, 0.64), rgba(8, 8, 8, 0.34));
+  box-shadow:
+    0 0.75rem 2.5rem rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(14px) saturate(115%);
+  backdrop-filter: blur(14px) saturate(115%);
 }
 
 .koko-content .koko-content-block:nth-child(1) {
@@ -281,7 +289,7 @@
   }
 
   .koko-content .koko-content-copy {
-    width: 75%;
+    width: min(88%, 26rem);
   }
 
   .koko-scroll-progress-bar {
@@ -291,7 +299,7 @@
   /* NEW: mobile bump too (optional but keeps “slightly bigger” consistent) */
   .koko p,
   .koko .koko-content-copy p {
-    font-size: 1.1rem;
+    font-size: 1rem;
   }
 }
 
@@ -330,29 +338,6 @@
   }
 }
 
-/* Map data attribution — required by the TomTom / OpenStreetMap style */
-.koko-attribution {
-  position: absolute;
-  right: 1rem;
-  bottom: 0.75rem;
-  z-index: 6;
-  margin: 0;
-  display: flex;
-  gap: 0.4rem;
-  color: rgba(255, 255, 255, 0.4);
-  font-size: 0.62rem;
-  letter-spacing: 0.02em;
-}
-
-.koko-attribution a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.koko-attribution a:hover {
-  color: rgba(255, 255, 255, 0.72);
-}
-
 /* --- Live TomTom map (used when PUBLIC_TOMTOM_KEY is set) --- */
 /* The camera does the travelling, so the box is a single viewport rather than
    the 200svh strip the static image needs to pan through. */
@@ -360,17 +345,90 @@
   height: 100svh;
 }
 
+.koko-map-shell {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
 .koko-map {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  background: var(--dark);
+  background: transparent;
 }
 
 /* Fade the map in once tiles have drawn, so there is no grey flash */
-.koko-map .maplibregl-canvas { opacity: 0; transition: opacity 600ms ease; }
+.koko-map .maplibregl-canvas {
+  opacity: 0;
+  filter: grayscale(0.46) sepia(0.18) saturate(0.72) contrast(1.12) brightness(0.78);
+  transition: opacity 600ms ease;
+}
 .koko.is-map-ready .koko-map .maplibregl-canvas { opacity: 1; }
+
+.koko-map-status {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border: 1px solid rgba(255, 188, 84, 0.32);
+  border-radius: 999px;
+  padding: 0.7rem 1rem;
+  background: rgba(7, 7, 6, 0.76);
+  color: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(12px);
+  transform: translate(-50%, -50%);
+  transition: opacity 350ms ease, visibility 350ms ease;
+  white-space: nowrap;
+}
+
+.koko-map-status span {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--accent-1);
+  box-shadow: 0 0 0 0 rgba(255, 188, 84, 0.55);
+  animation: kokoMapPulse 1.6s ease-out infinite;
+}
+
+.koko-map-status p {
+  margin: 0;
+  font-size: 0.65rem;
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.koko.is-map-ready .koko-map-status {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.koko.is-map-fallback .koko-map {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.koko.is-map-fallback .koko-map-status {
+  top: auto;
+  bottom: 2.6rem;
+  border-color: rgba(255, 255, 255, 0.15);
+  transform: translateX(-50%);
+}
+
+.koko.is-map-fallback .koko-map-status span {
+  background: rgba(255, 255, 255, 0.48);
+  animation: none;
+}
+
+@keyframes kokoMapPulse {
+  70% { box-shadow: 0 0 0 0.55rem rgba(255, 188, 84, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 188, 84, 0); }
+}
 
 /* Markers are geo-anchored by MapLibre; keep them clear of its default styling */
 .koko-map .koko-marker {
@@ -379,4 +437,50 @@
   left: auto;
   transform: none;
   white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .koko-map-status {
+    max-width: calc(100% - 3rem);
+    white-space: normal;
+  }
+
+  .koko-map-status p { font-size: 0.56rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .koko.is-static .koko-img[data-koko-live] { height: 70svh; }
+  .koko.is-static .koko-map-shell { display: none; }
+}
+
+/* If the live map is unavailable (or motion is reduced), never reveal the old
+   still image: present the location copy against a plain black canvas. */
+.koko.is-static {
+  height: auto;
+  min-height: 100svh;
+  overflow: visible;
+  background: #000;
+}
+
+.koko.is-static .koko-img,
+.koko.is-static .koko-mask,
+.koko.is-static .koko-grid-overlay,
+.koko.is-static .koko-scroll-progress-bar {
+  display: none;
+}
+
+.koko.is-static .koko-content {
+  position: relative;
+  height: auto;
+  padding-top: clamp(5rem, 10vw, 9rem);
+}
+
+.koko.is-static .koko-content .koko-content-block {
+  height: auto;
+  min-height: 0;
+  padding: clamp(2.5rem, 6vw, 5rem) var(--gutter);
+}
+
+.koko.is-static .koko-content .koko-content-copy {
+  width: min(680px, 100%);
 }

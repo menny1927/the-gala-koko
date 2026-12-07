@@ -1,0 +1,1106 @@
+/* ---------------------------------------------------------
+   The Gala — award media pages
+   Layout ported from the Fabulous Cup award template,
+   restyled on The Gala brand kit (ink / gold / cream, Didot).
+--------------------------------------------------------- */
+
+.award {
+  --award-ink: #070706;
+  --award-ink-2: #0e0d0b;
+  --award-cream: #f5efe4;
+  --award-gold: #ffbc54;
+  --award-gold-soft: #d9973c;
+  --award-champagne: #c8a86b;
+  --award-muted: rgba(245, 239, 228, 0.72);
+  --award-line: rgba(255, 188, 84, 0.24);
+  --award-display: Didot, "Bodoni 72", "Bodoni MT", "Times New Roman", serif;
+  --award-sans: "Avenir Next", Avenir, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --award-radius: 8px;
+  --award-ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Stage velvet — deep theatre red, lit from above. */
+  --award-velvet-deep: #0d0305;
+  --award-velvet: #5c1018;
+  --award-velvet-mid: #2a070d;
+  --award-velvet-crest: rgba(196, 42, 56, 0.24);
+
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(circle at 50% 12%, rgba(255, 188, 84, 0.14), transparent 34rem),
+    linear-gradient(160deg, #070706 0%, #0e0d0b 42%, #141210 68%, #070706 100%);
+  background-color: var(--award-ink);
+  color: var(--award-cream);
+  font-family: var(--award-sans);
+}
+
+.award *,
+.award *::before,
+.award *::after {
+  box-sizing: border-box;
+}
+
+.award button,
+.award input {
+  font: inherit;
+}
+
+.award__eyebrow {
+  margin: 0 0 12px;
+  color: var(--award-gold);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* ---------------------------------------------------------
+   Hero — curtains part on scroll to reveal the film
+--------------------------------------------------------- */
+.award__hero {
+  position: relative;
+  display: grid;
+  min-height: 100svh;
+  place-items: center;
+  overflow: hidden;
+  padding: clamp(72px, 10vw, 128px) 22px clamp(64px, 9vw, 112px);
+  background: var(--award-ink);
+}
+
+/* The theatre sits on its own layer so it can pull back as the curtains part.
+   Scaling a transform is GPU-composited; animating background-size would
+   repaint the whole hero every frame. */
+.award__heroBg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--award-hero-image, linear-gradient(140deg, #16130f, #070706));
+  background-position: center;
+  background-size: cover;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.award__hero::after {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  height: 42%;
+  background: linear-gradient(transparent, rgba(7, 7, 6, 0.94));
+  content: "";
+  pointer-events: none;
+}
+
+.award__glow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.52), transparent 28%, transparent 72%, rgba(0, 0, 0, 0.52)),
+    radial-gradient(ellipse at 50% 18%, rgba(255, 188, 84, 0.22), transparent 42%),
+    radial-gradient(ellipse at 50% 100%, rgba(200, 168, 107, 0.16), transparent 54%),
+    linear-gradient(rgba(7, 7, 6, 0.38), rgba(7, 7, 6, 0.92));
+}
+
+/* Film stage: above the glow, below the title and the curtains. */
+.award__stage {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  opacity: 0;
+  transform: scale(1.03);
+  transform-origin: center;
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+
+.award__stage::after {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(
+    180deg,
+    rgba(7, 7, 6, 0.42) 0%,
+    rgba(7, 7, 6, 0.16) 38%,
+    rgba(7, 7, 6, 0.86) 100%
+  );
+  content: "";
+  pointer-events: none;
+}
+
+/* The hero player is decorative; Drive's own control strip is masked out.
+   The fully interactive player lives further down the page. */
+.award__stage::before {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 4;
+  height: 88px;
+  background: linear-gradient(180deg, rgba(7, 7, 6, 0) 0%, rgba(7, 7, 6, 0.92) 52%, #070706 100%);
+  content: "";
+  pointer-events: none;
+}
+
+.award__stageMedia {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #000;
+  object-fit: cover;
+}
+
+iframe.award__stageMedia {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+@media (min-width: 861px) {
+  /* Push Drive's visible bottom controls below the clipped stage. */
+  iframe.award__stageMedia {
+    height: calc(100% + 96px);
+    max-height: none;
+  }
+}
+
+.award__curtains {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.award__curtain {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.5%; /* slight overlap so no seam shows down the centre */
+  transform-origin: center;
+  filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.6));
+  will-change: transform;
+}
+
+/* Velvet drawn in CSS so the pages carry no external curtain art.
+   Swap in real panels by setting a background-image here. */
+.award__curtain--left {
+  left: 0;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.8) 0px,
+      rgba(0, 0, 0, 0.14) 22px,
+      var(--award-velvet-crest) 38px,
+      rgba(255, 188, 84, 0.07) 45px,
+      rgba(0, 0, 0, 0.14) 62px,
+      rgba(0, 0, 0, 0.8) 84px
+    ),
+    linear-gradient(
+      100deg,
+      var(--award-velvet-deep) 0%,
+      var(--award-velvet) 36%,
+      var(--award-velvet-mid) 62%,
+      var(--award-velvet-deep) 100%
+    );
+  border-right: 1px solid rgba(255, 188, 84, 0.34);
+}
+
+.award__curtain--right {
+  right: 0;
+  background-image:
+    repeating-linear-gradient(
+      270deg,
+      rgba(0, 0, 0, 0.8) 0px,
+      rgba(0, 0, 0, 0.14) 22px,
+      var(--award-velvet-crest) 38px,
+      rgba(255, 188, 84, 0.07) 45px,
+      rgba(0, 0, 0, 0.14) 62px,
+      rgba(0, 0, 0, 0.8) 84px
+    ),
+    linear-gradient(
+      260deg,
+      var(--award-velvet-deep) 0%,
+      var(--award-velvet) 36%,
+      var(--award-velvet-mid) 62%,
+      var(--award-velvet-deep) 100%
+    );
+  border-left: 1px solid rgba(255, 188, 84, 0.34);
+}
+
+/* House light falling on the velvet from above, so the closed curtain reads as
+   a lit stage rather than a flat panel. Kept broad and warm-red rather than a
+   tight gold spot — two gold spots converging on the parting seam turned it
+   brown. */
+.award__curtain::after {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 130% 72% at var(--award-curtain-light, 62%) -20%,
+      rgba(255, 150, 120, 0.13),
+      transparent 64%
+    ),
+    linear-gradient(180deg, rgba(255, 188, 84, 0.06) 0%, transparent 38%);
+  content: "";
+}
+
+.award__curtain--left::after {
+  --award-curtain-light: 62%;
+}
+
+.award__curtain--right::after {
+  --award-curtain-light: 38%;
+}
+
+.award__heroInner {
+  position: relative;
+  z-index: 4; /* behind the curtains — the name is revealed as they part */
+  width: min(920px, 100%);
+  padding: 0 10px;
+  text-align: center;
+  will-change: opacity, transform;
+}
+
+.award__heroLogo {
+  /* 3x the original clamp at every breakpoint. The source PNG is 900px wide,
+     so this still renders well inside its native resolution. */
+  width: clamp(162px, 21vw, 246px);
+  height: auto;
+  margin: 0 auto 26px;
+}
+
+.award__title {
+  margin: 0;
+  font-family: var(--award-display);
+  font-size: clamp(3rem, 8vw, 6.8rem);
+  font-weight: 500;
+  line-height: 0.98;
+  text-shadow: 0 14px 38px rgba(0, 0, 0, 0.55);
+  text-wrap: balance;
+}
+
+.award__subtitle {
+  width: min(680px, 100%);
+  margin: 24px auto 0;
+  color: var(--award-muted);
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  line-height: 1.75;
+  text-wrap: balance;
+}
+
+/* ---------------------------------------------------------
+   Content shell
+--------------------------------------------------------- */
+.award__content {
+  width: min(1180px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: clamp(42px, 7vw, 88px) 0;
+}
+
+.award__section + .award__section {
+  margin-top: clamp(42px, 7vw, 82px);
+}
+
+.award__sectionHead {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--award-line);
+  padding-bottom: 16px;
+}
+
+.award__sectionHead h2 {
+  margin: 0;
+  font-family: var(--award-display);
+  font-size: clamp(2rem, 4vw, 3.6rem);
+  font-weight: 500;
+  line-height: 1.05;
+}
+
+.award__sectionHead .award__eyebrow {
+  margin-bottom: 8px;
+}
+
+.award__empty {
+  padding: clamp(34px, 6vw, 64px);
+  border: 1px solid var(--award-line);
+  border-radius: var(--award-radius);
+  background:
+    linear-gradient(135deg, rgba(255, 239, 214, 0.075), rgba(255, 239, 214, 0.03)),
+    rgba(7, 7, 6, 0.6);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.36);
+  text-align: center;
+}
+
+.award__empty p {
+  margin: 0;
+  color: var(--award-muted);
+  font-size: 1.08rem;
+}
+
+/* ---------------------------------------------------------
+   Photo gallery + ZIP download
+--------------------------------------------------------- */
+.award__downloadBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 18px;
+  border: 1px solid var(--award-line);
+  border-radius: var(--award-radius);
+  background: rgba(7, 7, 6, 0.6);
+  padding: 16px 18px;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.26);
+}
+
+.award__downloadCopy {
+  display: grid;
+  gap: 4px;
+  min-width: 150px;
+}
+
+.award__downloadCopy strong {
+  color: var(--award-cream);
+  font-family: var(--award-display);
+  font-size: 1.2rem;
+  font-weight: 500;
+}
+
+.award__downloadCopy span,
+.award__downloadStatus {
+  color: var(--award-muted);
+  font-size: 0.92rem;
+}
+
+.award__downloadStatus {
+  min-height: 1.4em;
+  margin: -6px 0 14px;
+}
+
+.award__downloadActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.award__selectAll {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  border: 1px solid rgba(245, 239, 228, 0.18);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 9px 12px;
+  color: var(--award-cream);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.award__selectAll input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--award-gold);
+}
+
+.award__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  border: 1px solid rgba(255, 188, 84, 0.42);
+  border-radius: 999px;
+  background: rgba(255, 188, 84, 0.12);
+  padding: 10px 15px;
+  color: var(--award-cream);
+  cursor: pointer;
+  font-weight: 750;
+  transition:
+    transform 180ms var(--award-ease),
+    background 180ms var(--award-ease),
+    opacity 180ms var(--award-ease);
+}
+
+.award__btn svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.award__btn--gold {
+  border-color: transparent;
+  background: var(--award-gold);
+  color: var(--award-ink);
+}
+
+.award__btn--gold:hover {
+  background: #ffc86e;
+}
+
+.award__btn:hover,
+.award__btn:focus-visible {
+  outline: 2px solid rgba(245, 239, 228, 0.6);
+  outline-offset: 2px;
+  transform: translateY(-2px);
+}
+
+.award__btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.award__downloadNote {
+  margin: -6px 0 18px;
+  color: rgba(245, 239, 228, 0.5);
+  font-size: 0.86rem;
+}
+
+.award__originals {
+  display: grid;
+  gap: 3px;
+  margin: -6px 0 18px;
+  justify-items: start;
+}
+
+.award__originals a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--award-gold);
+  font-size: 0.94rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.award__originals a:hover,
+.award__originals a:focus-visible {
+  color: #ffc86e;
+}
+
+.award__originals svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.award__originals small {
+  color: rgba(245, 239, 228, 0.5);
+  font-size: 0.84rem;
+}
+
+.award__grid {
+  column-count: 3;
+  column-gap: 18px;
+}
+
+.award__photo {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 0 0 18px;
+  break-inside: avoid;
+}
+
+.award__photoSelect {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 5;
+  display: grid;
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(245, 239, 228, 0.48);
+  border-radius: 999px;
+  background: rgba(7, 7, 6, 0.78);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
+  cursor: pointer;
+  place-items: center;
+  transition: transform 180ms var(--award-ease), background 180ms var(--award-ease);
+}
+
+.award__photoSelect:hover,
+.award__photoSelect:focus-within {
+  background: rgba(20, 18, 16, 0.94);
+  transform: scale(1.06);
+}
+
+.award__photoSelect input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.award__photoSelect > span[aria-hidden="true"] {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  border: 2px solid rgba(245, 239, 228, 0.72);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.26);
+  place-items: center;
+}
+
+.award__photoSelect svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--award-ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3;
+  opacity: 0;
+  transform: scale(0.7);
+  transition: opacity 150ms ease, transform 150ms ease;
+}
+
+.award__photoSelect input:checked + span {
+  border-color: var(--award-gold);
+  background: var(--award-gold);
+}
+
+.award__photoSelect input:checked + span svg {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.award__photoCard {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid rgba(245, 239, 228, 0.12);
+  border-radius: var(--award-radius);
+  background: rgba(255, 255, 255, 0.04);
+  padding: 0;
+  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.34);
+  cursor: zoom-in;
+  transition:
+    transform 220ms var(--award-ease),
+    border-color 220ms var(--award-ease),
+    box-shadow 220ms var(--award-ease);
+}
+
+.award__photoCard:hover,
+.award__photoCard:focus-visible {
+  border-color: rgba(255, 188, 84, 0.58);
+  box-shadow: 0 26px 68px rgba(0, 0, 0, 0.46);
+  outline: none;
+  transform: translateY(-3px);
+}
+
+.award__photoCard img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.award__sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(130deg, transparent 28%, rgba(255, 239, 214, 0.16), transparent 62%);
+  pointer-events: none;
+  transform: translateX(-120%);
+  transition: transform 700ms var(--award-ease);
+}
+
+.award__photoCard:hover .award__sheen,
+.award__photoCard:focus-visible .award__sheen {
+  transform: translateX(120%);
+}
+
+.award__showMoreWrap {
+  display: none;
+  margin: 22px 0 8px;
+  place-items: center;
+}
+
+.award__showMore {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: min(100%, 320px);
+  min-height: 48px;
+  border: 1px solid rgba(255, 188, 84, 0.48);
+  border-radius: 999px;
+  background: rgba(255, 188, 84, 0.12);
+  padding: 12px 18px;
+  color: var(--award-cream);
+  cursor: pointer;
+  font-weight: 750;
+}
+
+.award__showMore svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+/* ---------------------------------------------------------
+   Film section
+--------------------------------------------------------- */
+.award__videoCard {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--award-line);
+  border-radius: var(--award-radius);
+  background: #000;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.36);
+}
+
+.award__player {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #000;
+}
+
+.award__player iframe,
+.award__player video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #000;
+  object-fit: contain;
+}
+
+.award__videoFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background:
+    linear-gradient(135deg, rgba(255, 239, 214, 0.075), rgba(255, 239, 214, 0.03)),
+    rgba(7, 7, 6, 0.96);
+  padding: 18px;
+}
+
+.award__videoFooter .award__eyebrow {
+  margin-bottom: 5px;
+}
+
+.award__videoFooter h3 {
+  margin: 0;
+  color: var(--award-cream);
+  font-family: var(--award-display);
+  font-size: clamp(1.35rem, 2.5vw, 2rem);
+  font-weight: 500;
+}
+
+.award__hint {
+  max-width: 620px;
+  margin: 7px 0 0;
+  color: var(--award-muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.award__videoDownload {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  border-radius: 999px;
+  background: var(--award-gold);
+  padding: 11px 17px;
+  color: var(--award-ink);
+  font-weight: 750;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 15px 34px rgba(255, 188, 84, 0.2);
+  transition: transform 180ms var(--award-ease), box-shadow 180ms var(--award-ease);
+}
+
+.award__videoDownload svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.award__videoDownload:hover,
+.award__videoDownload:focus-visible {
+  background: #ffc86e;
+  box-shadow: 0 19px 42px rgba(255, 188, 84, 0.3);
+  outline: 2px solid rgba(245, 239, 228, 0.7);
+  outline-offset: 3px;
+  transform: translateY(-2px);
+}
+
+/* ---------------------------------------------------------
+   Footer
+--------------------------------------------------------- */
+.award__footer {
+  border-top: 1px solid rgba(255, 188, 84, 0.16);
+  padding: clamp(28px, 5vw, 46px) 0 clamp(36px, 6vw, 60px);
+  text-align: center;
+}
+
+.award__footer img {
+  width: 44px;
+  height: auto;
+  margin: 0 auto 14px;
+}
+
+.award__footer p {
+  margin: 0;
+  color: rgba(245, 239, 228, 0.5);
+  font-size: 0.86rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* ---------------------------------------------------------
+   Lightbox
+--------------------------------------------------------- */
+.award__lightbox[hidden] {
+  display: none;
+}
+
+.award__lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) 72px;
+  align-items: center;
+  gap: 20px;
+  padding:
+    max(88px, calc(env(safe-area-inset-top) + 68px))
+    max(24px, calc(env(safe-area-inset-right) + 18px))
+    max(32px, calc(env(safe-area-inset-bottom) + 20px))
+    max(24px, calc(env(safe-area-inset-left) + 18px));
+  background: rgba(4, 4, 3, 0.95);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+.award__lightboxFrame {
+  display: grid;
+  grid-column: 2;
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  height: min(100%, calc(100dvh - 140px));
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  justify-items: center;
+}
+
+.award__lightboxStage {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  place-items: center;
+}
+
+.award__lightboxWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  max-height: 100%;
+  line-height: 0;
+}
+
+/* Preserve each photo's real landscape, portrait or square format. */
+.award__lightboxWrap img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(100%, calc(100vw - 220px));
+  max-height: calc(100dvh - 185px);
+  border-radius: var(--award-radius);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  object-fit: contain;
+}
+
+.award__lightboxFrame figcaption {
+  max-width: min(760px, 100%);
+  min-height: 1.4em;
+  margin: 0;
+  color: var(--award-cream);
+  font-size: clamp(0.95rem, 1.5vw, 1.08rem);
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.award__lightboxClose,
+.award__lightboxNav {
+  display: grid;
+  border: 1px solid rgba(245, 239, 228, 0.32);
+  border-radius: 999px;
+  background: rgba(18, 16, 13, 0.8);
+  padding: 0;
+  color: var(--award-cream);
+  cursor: pointer;
+  line-height: 0;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.34);
+  place-items: center;
+  transition:
+    background 180ms var(--award-ease),
+    transform 180ms var(--award-ease),
+    border-color 180ms var(--award-ease);
+}
+
+.award__lightboxClose svg,
+.award__lightboxNav svg {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.4;
+  pointer-events: none;
+}
+
+.award__lightboxClose:hover,
+.award__lightboxClose:focus-visible,
+.award__lightboxNav:hover,
+.award__lightboxNav:focus-visible {
+  border-color: rgba(255, 188, 84, 0.78);
+  background: rgba(255, 188, 84, 0.24);
+  outline: 2px solid rgba(245, 239, 228, 0.7);
+  outline-offset: 3px;
+  transform: scale(1.06);
+}
+
+.award__lightboxClose {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 20;
+  width: 52px;
+  height: 52px;
+  background: rgba(7, 7, 6, 0.92);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+  touch-action: manipulation;
+}
+
+.award__lightboxClose svg {
+  width: 25px;
+  height: 25px;
+}
+
+.award__lightboxNav {
+  width: 60px;
+  height: 60px;
+  align-self: center;
+}
+
+.award__lightboxNav svg {
+  width: 31px;
+  height: 31px;
+}
+
+.award__lightboxNav--prev {
+  grid-column: 1;
+  justify-self: center;
+}
+
+.award__lightboxNav--next {
+  grid-column: 3;
+  justify-self: center;
+}
+
+body.award-lightbox-open {
+  overflow: hidden;
+}
+
+/* ---------------------------------------------------------
+   Scroll reveal
+--------------------------------------------------------- */
+.award.is-enhanced .award__reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 700ms var(--award-ease), transform 700ms var(--award-ease);
+}
+
+.award.is-enhanced .award__reveal.is-in-view {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ---------------------------------------------------------
+   Mobile
+--------------------------------------------------------- */
+@media (max-width: 767px) {
+  .award__content {
+    width: min(100% - 24px, 1180px);
+  }
+
+  .award__grid {
+    column-count: 1;
+    column-gap: 0;
+  }
+
+  .award__sectionHead,
+  .award__downloadBar,
+  .award__videoFooter {
+    display: grid;
+    align-items: start;
+  }
+
+  .award__downloadActions {
+    justify-content: flex-start;
+  }
+
+  .award__btn {
+    flex: 1 1 190px;
+  }
+
+  .award__hero {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+
+  .award__title {
+    font-size: clamp(2.5rem, 15vw, 4.2rem);
+  }
+
+  .award__sectionHead h2 {
+    font-size: clamp(2.2rem, 11vw, 3.2rem);
+  }
+
+  .award__videoDownload {
+    width: 100%;
+    white-space: normal;
+  }
+
+  .award__showMoreWrap.is-active {
+    display: grid;
+  }
+
+  .award__photo.is-hidden {
+    display: none;
+  }
+
+  .award__lightbox {
+    grid-template-columns: 52px minmax(0, 1fr) 52px;
+    gap: 8px;
+    padding:
+      max(76px, calc(env(safe-area-inset-top) + 62px))
+      max(10px, calc(env(safe-area-inset-right) + 8px))
+      max(22px, calc(env(safe-area-inset-bottom) + 12px))
+      max(10px, calc(env(safe-area-inset-left) + 8px));
+  }
+
+  .award__lightboxFrame {
+    height: min(100%, calc(100dvh - 118px));
+    gap: 12px;
+  }
+
+  .award__lightboxNav {
+    width: 48px;
+    height: 48px;
+  }
+
+  .award__lightboxNav svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .award__lightboxWrap img {
+    max-width: calc(100vw - 126px);
+    max-height: calc(100dvh - 155px);
+  }
+
+  .award__lightboxClose {
+    top: 8px;
+    right: 8px;
+    width: 44px;
+    height: 44px;
+  }
+
+  /* On phones the hero video is a plain centered 16:9 frame rather than a
+     cropped cover — Drive's own chrome distorts at phone width. */
+  .award__stage {
+    display: grid;
+    background: #000;
+    place-items: center;
+  }
+
+  .award__stage::before,
+  .award__stage::after {
+    display: none;
+  }
+
+  iframe.award__stageMedia {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+}
+
+/* ---------------------------------------------------------
+   Reduced motion — curtains are already open, nothing scrubs
+--------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .award *,
+  .award *::before,
+  .award *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .award__curtain--left {
+    transform: translate3d(-100%, 0, 0);
+  }
+
+  .award__curtain--right {
+    transform: translate3d(100%, 0, 0);
+  }
+
+  .award__stage,
+  .award__heroBg {
+    opacity: 1;
+    transform: none;
+  }
+
+  .award.is-enhanced .award__reveal {
+    opacity: 1;
+    transform: none;
+  }
+}

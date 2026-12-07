@@ -1,0 +1,97 @@
+---
+/**
+ * Directory of every award page — handy for the team when sending links.
+ */
+import AwardLayout from "../../layouts/AwardLayout.astro";
+import { awards } from "../../data/awards.js";
+
+const sorted = [...awards].sort((a, b) => a.title.localeCompare(b.title));
+---
+
+<AwardLayout
+  title="Award pages"
+  description="Private index of The Gala award pages."
+>
+  <main class="award" data-award-page>
+    <div class="award__content awardIndex">
+      <p class="award__eyebrow">The Gala</p>
+      <h1 class="awardIndex__title">Award pages</h1>
+      <p class="awardIndex__lead">
+        {sorted.length} {sorted.length === 1 ? "page" : "pages"}. Share a couple's
+        link with them directly.
+      </p>
+
+      <ul class="awardIndex__list">
+        {
+          sorted.map((award) => (
+            <li>
+              <a href={`/award/${award.slug}`}>
+                <strong>{award.title}</strong>
+                <span>/award/{award.slug}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </main>
+</AwardLayout>
+
+<style>
+  .awardIndex {
+    min-height: 100svh;
+    padding-top: clamp(80px, 14vh, 160px);
+  }
+
+  .awardIndex__title {
+    margin: 0;
+    font-family: Didot, "Bodoni 72", "Bodoni MT", "Times New Roman", serif;
+    font-size: clamp(2.6rem, 7vw, 5rem);
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  .awardIndex__lead {
+    margin: 16px 0 40px;
+    color: rgba(245, 239, 228, 0.66);
+    font-size: 1rem;
+  }
+
+  .awardIndex__list {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .awardIndex__list a {
+    display: grid;
+    gap: 6px;
+    border: 1px solid rgba(255, 188, 84, 0.18);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.035);
+    padding: 18px 20px;
+    color: #f5efe4;
+    text-decoration: none;
+    transition: border-color 180ms ease, background 180ms ease, transform 180ms ease;
+  }
+
+  .awardIndex__list a:hover {
+    border-color: rgba(255, 188, 84, 0.55);
+    background: rgba(255, 188, 84, 0.08);
+    transform: translateY(-1px);
+  }
+
+  .awardIndex__list strong {
+    font-family: Didot, "Bodoni 72", "Bodoni MT", "Times New Roman", serif;
+    font-size: 1.4rem;
+    font-weight: 500;
+  }
+
+  .awardIndex__list span {
+    color: rgba(245, 239, 228, 0.5);
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+  }
+</style>

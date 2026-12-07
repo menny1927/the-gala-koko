@@ -16,11 +16,21 @@
   min-height: inherit;
 }
 
+.rg::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 4;
+  height: 84px;
+  background: linear-gradient(#000 78%, rgba(0, 0, 0, 0));
+  pointer-events: none;
+}
+
 .rg__heading {
   position: fixed;
   top: 24px;
   left: 50%;
-  z-index: 3;
+  z-index: 5;
   margin: 0;
   transform: translateX(-50%);
   font-size: 13px;
@@ -33,10 +43,25 @@
   position: fixed;
   top: 0;
   left: 0;
-  width: 300px;
-  height: 400px;
-  z-index: 0;
+  width: min(280px, 24vw);
+  aspect-ratio: 3 / 4;
+  z-index: 4;
+  overflow: hidden;
+  border: 1px solid rgba(255, 188, 84, 0.24);
+  border-radius: 0.9rem;
+  background: linear-gradient(135deg, rgba(8, 8, 8, 0.64), rgba(8, 8, 8, 0.34));
+  box-shadow:
+    0 0.75rem 2.5rem rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(14px) saturate(115%);
+  backdrop-filter: blur(14px) saturate(115%);
+  opacity: 0;
+  transition: opacity 220ms ease;
   pointer-events: none;
+}
+
+.rg__cursor.is-visible {
+  opacity: 1;
 }
 
 .rg__cursor img {
@@ -44,6 +69,7 @@
   inset: 0;
   width: 100%;
   height: 100%;
+  border-radius: inherit;
   object-fit: cover;
 }
 
@@ -57,27 +83,25 @@
   position: absolute;
   top: 0;
   left: 0;
-  width: min(700px, 58vw);
-  min-height: 62px;
+  width: min(520px, 42vw);
+  min-height: 44px;
   padding: 0;
   border: 0;
   background: transparent;
-  color: #fff;
-  text-align: left;
+  color: rgba(255, 255, 255, 0.82);
+  text-align: center;
   cursor: pointer;
-  transform-origin: left center;
+  transform-origin: center;
+  transition: color 180ms ease, opacity 180ms ease;
 }
 
 .rg__label {
   font-family: "Times New Roman", Times, serif;
-  font-size: clamp(24px, 3vw, 42px);
+  font-size: clamp(22px, 2.35vw, 34px);
   font-weight: 500;
+  line-height: 1;
   text-transform: uppercase;
-}
-
-.rg__count {
-  padding-left: 18px;
-  font-size: 14px;
+  white-space: nowrap;
 }
 
 .rg__thumb {
@@ -85,8 +109,13 @@
 }
 
 .rg__item:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid #ffbc54;
   outline-offset: 5px;
+}
+
+.rg__item:hover,
+.rg__item:focus-visible {
+  color: #ffbc54;
 }
 
 @media (max-width: 767px), (prefers-reduced-motion: reduce) {
@@ -97,6 +126,10 @@
   .rg {
     min-height: 100svh;
     padding: 96px 18px 48px;
+  }
+
+  .rg::before {
+    display: none;
   }
 
   .rg__heading {
@@ -128,6 +161,7 @@
     left: auto;
     width: auto;
     min-height: 44px;
+    text-align: left;
     transform: none !important;
   }
 
@@ -146,10 +180,4 @@
     line-height: 1.15;
   }
 
-  .rg__count {
-    display: block;
-    padding: 5px 0 0;
-    color: rgba(255, 255, 255, 0.58);
-    font-size: 11px;
-  }
 }

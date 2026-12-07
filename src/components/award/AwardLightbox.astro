@@ -1,0 +1,52 @@
+---
+---
+
+<div
+  class="award__lightbox"
+  data-award-lightbox
+  hidden
+  role="dialog"
+  aria-modal="true"
+  aria-label="Photo viewer"
+>
+  <button
+    type="button"
+    class="award__lightboxNav award__lightboxNav--prev"
+    data-award-lightbox-prev
+    aria-label="Previous photo"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M15 5l-7 7 7 7" />
+    </svg>
+  </button>
+
+  <figure class="award__lightboxFrame">
+    <div class="award__lightboxStage">
+      <div class="award__lightboxWrap">
+        <img src="" alt="" data-award-lightbox-image />
+        <button
+          type="button"
+          class="award__lightboxClose"
+          data-award-lightbox-close
+          aria-label="Close photo viewer"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+    <figcaption data-award-lightbox-caption></figcaption>
+  </figure>
+
+  <button
+    type="button"
+    class="award__lightboxNav award__lightboxNav--next"
+    data-award-lightbox-next
+    aria-label="Next photo"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M9 5l7 7-7 7" />
+    </svg>
+  </button>
+</div>

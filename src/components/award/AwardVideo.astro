@@ -1,0 +1,65 @@
+---
+interface Props {
+  title: string;
+  poster?: string;
+  video:
+    | { kind: "drive"; previewUrl: string; downloadUrl: string }
+    | { kind: "file"; streamUrl: string; downloadUrl: string }
+    | null;
+}
+
+const { title, video, poster } = Astro.props;
+---
+
+{
+  video ? (
+    <article class="award__videoCard">
+      <div class="award__player">
+        {video.kind === "drive" ? (
+          <iframe
+            title={`${title} full film`}
+            src={video.previewUrl}
+            loading="lazy"
+            allow="autoplay; fullscreen"
+            allowfullscreen
+          />
+        ) : (
+          /* preload="none": nothing is fetched until the guest presses play,
+             so an unwatched page costs the share link no bandwidth. */
+          <video controls playsinline preload="none" poster={poster}>
+            <source src={video.streamUrl} type="video/mp4" />
+          </video>
+        )}
+      </div>
+
+      <div class="award__videoFooter">
+        <div>
+          <p class="award__eyebrow">Full film</p>
+          <h3>{title}</h3>
+          {video.kind === "drive" && (
+            <p class="award__hint">
+              For sharper playback, open the player settings and select 720p when
+              available.
+            </p>
+          )}
+        </div>
+
+        <a
+          class="award__videoDownload"
+          href={video.downloadUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
+          </svg>
+          <span>Download full film</span>
+        </a>
+      </div>
+    </article>
+  ) : (
+    <div class="award__empty">
+      <p>The film will be available soon.</p>
+    </div>
+  )
+}
